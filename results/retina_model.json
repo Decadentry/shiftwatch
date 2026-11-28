@@ -1,0 +1,61 @@
+{
+  "n_train": 1080,
+  "n_test": 400,
+  "architecture": "MLP 2352-128-5, ReLU",
+  "per_shift_on_test": [
+    {
+      "scenario": "no shift",
+      "accuracy_5class": 0.5075,
+      "auroc_referable": 0.7794949494949495,
+      "mean_max_softmax": 0.622446689163119
+    },
+    {
+      "scenario": "blur sigma 0.5",
+      "accuracy_5class": 0.4975,
+      "auroc_referable": 0.7756060606060605,
+      "mean_max_softmax": 0.6108774960649238
+    },
+    {
+      "scenario": "blur sigma 1.0",
+      "accuracy_5class": 0.4225,
+      "auroc_referable": 0.7452525252525253,
+      "mean_max_softmax": 0.5884215785339562
+    },
+    {
+      "scenario": "noise SD 0.03",
+      "accuracy_5class": 0.4625,
+      "auroc_referable": 0.7702777777777777,
+      "mean_max_softmax": 0.6043855801899403
+    },
+    {
+      "scenario": "noise SD 0.10",
+      "accuracy_5class": 0.325,
+      "auroc_referable": 0.6457828282828284,
+      "mean_max_softmax": 0.6134155401938614
+    },
+    {
+      "scenario": "brightness -0.05",
+      "accuracy_5class": 0.5125,
+      "auroc_referable": 0.7793434343434344,
+      "mean_max_softmax": 0.6114083110424748
+    },
+    {
+      "scenario": "brightness -0.15",
+      "accuracy_5class": 0.44,
+      "auroc_referable": 0.7356818181818182,
+      "mean_max_softmax": 0.5309340787257724
+    },
+    {
+      "scenario": "contrast x0.8",
+      "accuracy_5class": 0.28,
+      "auroc_referable": 0.630631313131313,
+      "mean_max_softmax": 0.5738848927820256
+    },
+    {
+      "scenario": "downsample x2",
+      "accuracy_5class": 0.425,
+      "auroc_referable": 0.7313636363636363,
+      "mean_max_softmax": 0.6077247143499017
+    }
+  ]
+}

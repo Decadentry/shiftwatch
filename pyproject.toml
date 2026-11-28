@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiftwatch"
+version = "1.0.0"
+description = "Distribution-shift detection for monitoring medical AI after deployment: MUKS, MMD and classifier two-sample tests, subgroup and acquisition shift simulation, detection-power curves. Research and education use only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Hossein Boustani Hezarani"}]
+keywords = ["distribution shift", "dataset shift", "post-market surveillance", "AI monitoring", "two-sample test", "MMD", "classifier two-sample test", "medical imaging", "dental AI", "NHANES"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = ["numpy>=1.23", "scipy>=1.9", "pandas>=1.5", "scikit-learn>=1.2"]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.6"]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+shiftwatch = "shiftwatch.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Decadentry/shiftwatch"
+Source = "https://github.com/Decadentry/shiftwatch"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

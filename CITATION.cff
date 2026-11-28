@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it. Please also cite the paper whose study design it follows."
+title: "shiftwatch: distribution-shift detection for monitoring medical AI after deployment"
+version: 1.0.0
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/Decadentry/shiftwatch"
+authors:
+  - family-names: "Boustani Hezarani"
+    given-names: "Hossein"
+    orcid: "https://orcid.org/0009-0007-8481-0498"
+    affiliation: "Decadentry"
+keywords:
+  - distribution shift
+  - dataset shift
+  - post-market surveillance
+  - AI monitoring
+  - two-sample test
+  - maximum mean discrepancy
+  - classifier two-sample test
+  - dental AI
+references:
+  - type: article
+    title: "Distribution shift detection for the postmarket surveillance of medical AI algorithms: a retrospective simulation study"
+    authors:
+      - family-names: "Koch"
+        given-names: "Lisa M."
+      - family-names: "Baumgartner"
+        given-names: "Christian F."
+      - family-names: "Berens"
+        given-names: "Philipp"
+    journal: "npj Digital Medicine"
+    volume: 7
+    start: 120
+    year: 2024
+    doi: "10.1038/s41746-024-01085-w"

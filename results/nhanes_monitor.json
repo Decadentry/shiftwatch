@@ -1,0 +1,27 @@
+{
+  "batch_size": 200,
+  "reference_size": 1000,
+  "batches_before": 10,
+  "batches_after": 10,
+  "shift": "diabetes 50%",
+  "method": "c2st",
+  "runs": 50,
+  "note": "C2ST balances samples: each batch is compared with a random 200 of the 1000 reference cases",
+  "delay_definition": "first alarm index among batches 10-19 minus 10 (0 = first shifted batch)",
+  "settings": [
+    {
+      "consecutive": 1,
+      "false_alarms_per_batch_before_shift": 0.048,
+      "share_runs_alarm_after_shift": 0.86,
+      "median_delay_batches": 2.0,
+      "control_share_runs_alarm_in_batches_10_19": 0.3
+    },
+    {
+      "consecutive": 2,
+      "false_alarms_per_batch_before_shift": 0.002,
+      "share_runs_alarm_after_shift": 0.24,
+      "median_delay_batches": 6.0,
+      "control_share_runs_alarm_in_batches_10_19": 0.04
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "shiftwatch: distribution-shift detection for monitoring medical AI after deployment",
+  "description": "Open, tested Python package and CLI for detecting distribution shifts between a reference sample and post-deployment data of a medical AI model: multiple univariate Kolmogorov-Smirnov tests (MUKS) with Bonferroni correction, Gaussian-kernel maximum mean discrepancy (MMD) with a permutation test, and a classifier two-sample test (C2ST) with an exact binomial p-value; simulators for subgroup (population) shifts and acquisition-like image degradations; detection-rate and false-alarm curves with Wilson intervals; a batch monitor; subgroup performance tables. Two demonstrations on public data: an oral-health questionnaire model on NHANES 2009-2014 (shifts in sex, ethnicity, diabetes, age and answer noise) and an MLP on RetinaMNIST (blur, noise, brightness, contrast, down-sampling, referable-DR prevalence). Independent implementation following the study design of Koch, Baumgartner and Berens (npj Digital Medicine 2024). Research and education use only; not a medical device.",
+  "upload_type": "software",
+  "creators": [
+    {"name": "Boustani Hezarani, Hossein", "orcid": "0009-0007-8481-0498", "affiliation": "Decadentry"}
+  ],
+  "keywords": ["distribution shift", "dataset shift", "post-market surveillance", "AI monitoring", "two-sample test", "maximum mean discrepancy", "classifier two-sample test", "Kolmogorov-Smirnov", "medical imaging", "dental AI", "NHANES", "MedMNIST"],
+  "license": "MIT",
+  "related_identifiers": [
+    {"identifier": "10.1038/s41746-024-01085-w", "relation": "references", "scheme": "doi", "resource_type": "publication-article"},
+    {"identifier": "10.5281/zenodo.10519652", "relation": "references", "scheme": "doi", "resource_type": "dataset"}
+  ]
+}

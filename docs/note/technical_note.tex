@@ -1,0 +1,158 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,booktabs,hyperref,xcolor,amsmath}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal}
+\setlength{\parskip}{3pt}
+\newcommand{\swdoi}{assigned at release (see repository)}
+\title{\textbf{shiftwatch}: open, unit-tested distribution-shift detection for\\monitoring medical AI after deployment,
+with dental and retinal demonstrations\\[4pt]\large Technical note, version 1.0.0}
+\author{Hossein Boustani Hezarani\\\small Decadentry \quad ORCID \href{https://orcid.org/0009-0007-8481-0498}{0009-0007-8481-0498}}
+\date{28 November 2026}
+\begin{document}\sloppy
+\maketitle
+\begin{abstract}
+\noindent Deployed clinical AI models can meet patient populations or acquisition conditions that differ from
+their validation data. Koch, Baumgartner and Berens showed in a large retinal-imaging simulation that
+two-sample tests can flag such shifts and that their sensitivity depends strongly on the kind of shift and
+the sample size~\cite{koch2024}. We release \texttt{shiftwatch}, an independent, open-source Python package
+and command-line tool that implements three test families (multiple univariate Kolmogorov--Smirnov tests,
+kernel maximum mean discrepancy, classifier two-sample test), shift simulators, detection-power curves, a
+batch monitor and subgroup performance tables. Two demonstrations on public data show its use. For a dental
+questionnaire model on NHANES 2011--2014 ($n=6{,}560$), where the shifted attribute was not a detector
+feature, a test sample made up only of women was detected in at most 58\% of replicates at $n=1{,}000$,
+whereas raising the share with diabetes from 13\% to 50\% was detected in 62--89\% at $n=500$. For an image
+model on RetinaMNIST, the classifier test detected mild blur and noise in at least 80\% of replicates at
+$n\le100$ images per sample, while the kernel test missed them up to $n=200$. Empirical false-alarm rates
+ranged from 0.00 to 0.06. Research and education use only; not a medical device.
+\end{abstract}
+
+\section{Background}
+Dataset shift is a recognised failure mode of clinical AI~\cite{finlayson2021}. Monitoring the inputs,
+representations or outputs of a deployed model with statistical two-sample tests is one practical safeguard:
+the multiple univariate Kolmogorov--Smirnov test with a Bonferroni correction (MUKS) and kernel tests were
+compared for dataset shift by Rabanser et al.~\cite{rabanser2019}; the maximum mean discrepancy (MMD) test is
+due to Gretton et al.~\cite{gretton2012}, with learned deep kernels by Liu et al.~\cite{liu2020}; and
+classifier two-sample tests (C2ST) were analysed by Lopez-Paz and Oquab~\cite{lopezpaz2017}. Koch et
+al.~\cite{koch2024} trained a diabetic-retinopathy grading model on 130,486 EyePACS images and simulated
+population shifts (sex, ethnicity, co-morbidity) and acquisition shifts (image quality). Classifier-based
+tests performed best overall; quality and co-morbidity shifts were detected perfectly at a sample size of
+1,000, whereas a sex shift was detected only by the classifier test and required more than 30,000 images.
+Their code is public (MIT) but tied to EyePACS data, which are available only on request for a fee.
+\texttt{shiftwatch} packages the same three test families as a general, tested library, adds simulators and
+power planning, and demonstrates them on freely downloadable data. It is an independent implementation and
+does not re-analyse the EyePACS study.
+
+\section{Methods}
+\textbf{Tests.} Given a reference sample $X$ ($n$ rows) and a test sample $Y$ ($m$ rows) with the same $d$
+features: \emph{MUKS} applies a two-sample KS test per feature and reports $\min(1, d\,\min_j p_j)$;
+\emph{MMD} standardises features with pooled means and SDs, uses a Gaussian kernel with the median pooled
+distance as bandwidth, computes the biased MMD$^2$ statistic and a permutation p-value
+$(1+\#\{\text{MMD}^{2*}\ge\text{MMD}^2\})/(1+B)$ with $B=200$ (resolution $1/201$); because the pooled
+standardisation and bandwidth do not change when sample labels are permuted, the permutation test is exact.
+\emph{C2ST} balances the two samples, trains a standardised logistic-regression domain classifier on half of
+the pooled data and compares held-out accuracy with $0.5$ by a one-sided exact binomial test. Detection
+rates over replicates carry Wilson 95\% intervals~\cite{wilson1927}. The package builds on SciPy and
+scikit-learn~\cite{virtanen2020,pedregosa2011} and has 50 unit tests (statistics cross-checked against
+direct computation and SciPy, input validation, simulators, CLI) run in continuous integration on Python
+3.10--3.12. Typical use: \texttt{shiftwatch test reference.csv incoming.csv -{}-method all}, or
+\texttt{run\_test("c2st", X, Y)} in Python.
+
+\textbf{Simulation protocol.} In each of 100 replicates the evaluation pool is split at random into two
+disjoint halves; the reference sample is drawn from one half and the test sample from the other (both
+without replacement), and the
+shift is applied only to the test sample. Subgroup shifts set the share of a binary attribute in the test
+sample exactly; acquisition shifts degrade the test images. The share of rejections at $\alpha=0.05$ is the
+detection rate (false-alarm rate without shift). $n$ is the size of each sample.
+
+\textbf{Dental demonstration.} NHANES 2009--2014 public-use files~\cite{nhanes}: adults aged 30 or more with
+a complete periodontal examination, all eight self-reported oral-health answers and diabetes status (complete
+cases; $n=3{,}491$, $3{,}145$, $3{,}415$ per cycle). Outcome (``periodontitis'' below): deepest probing depth
+$\ge4$ mm. A logistic
+regression on the eight answers and age was trained on a random half of 2009--2010 ($n=1{,}745$). Detectors
+received the nine model inputs plus the predicted probability; sex, ethnicity and diabetes were used only to
+simulate shifts. The simulation pool was NHANES 2011--2014 ($n=6{,}560$), disjoint from the training data.
+Scenarios: female 75\%/100\% (pool 51\%), non-Hispanic Black 50\%/100\% (pool 22\%),
+diabetes 50\%/100\% (pool 13\%), age $\ge65$ 50\% (pool 21\%; age is a detector feature), and random flips
+of the five yes/no answers with probability 0.1/0.2. Subgroup AUROCs carry percentile bootstrap 95\% intervals (1,000 resamples). We also compared the held-out
+half of 2009--2010 ($n=1{,}746$) with the real later cycles and ran a batch monitor.
+
+\textbf{Imaging demonstration.} RetinaMNIST (28$\times$28 colour fundus images, grade 0--4; CC BY
+4.0)~\cite{yang2023,liu2022}: an MLP with 128 ReLU units was trained on the official training split
+($n=1{,}080$); the pool was validation plus test ($n=520$). MUKS used the 5-class softmax (as in
+\cite{koch2024}); MMD and C2ST used the 128-unit embedding. Scenarios: Gaussian blur ($\sigma=0.5$, 1 px), Gaussian noise
+(SD 0.03, 0.10), brightness offset ($-0.05$, $-0.15$), contrast $\times0.8$, $2\times$ down-sampling, and a referable-DR (grade $\ge2$) share of 80\%
+(pool 45\%).
+
+\section{Results}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/nhanes_power.png}
+\caption{NHANES 2011--2014: detection rate by sample size (100 replicates, Wilson 95\% intervals; dotted line
+$\alpha=0.05$). Missing points: subgroup too small in a half-pool for that $n$.}\label{fig:nh}
+\end{figure}
+\textbf{NHANES.} Without shift, false-alarm rates ranged 0.01--0.02 (MUKS), 0.02--0.06 (MMD), 0.00--0.03
+(C2ST) and 0.04--0.06 (MUKS-out, on the predicted probability only) across $n=50$--$1{,}000$ (Fig.~\ref{fig:nh}).
+Table~\ref{tab:nh} gives selected detection rates. A test sample of only women was the hardest case (at most
+0.58 at $n=1{,}000$, by MMD); a non-Hispanic Black share of 100\% was detected in 0.97--1.00 of replicates at
+$n=500$ by the three main tests; a diabetes share of 50\% in 0.62--0.89 at $n=500$; and answer noise of 10\%
+in 1.00 by MMD but 0.27 by MUKS at $n=500$. Model AUROC on the pool was 0.654 [0.640, 0.667] overall, 0.568 [0.527, 0.606]
+with diabetes and 0.664 [0.650, 0.678] without, 0.580 [0.548, 0.611] at age $\ge65$ and 0.676 [0.661, 0.691]
+below. Real cycles: MUKS, MMD (1,500 per side) and C2ST gave $p=0.206$, $0.015$, $0.130$ for 2011--2012 and
+$0.041$, $0.010$, $0.086$ for 2013--2014. These six p-values are uncorrected and are reported as an
+illustration, not as evidence of a confirmed shift. Periodontitis prevalence was 0.495 in the reference and
+0.358 in 2013--2014; input-based tests cannot see such a change in outcome prevalence directly. Batch monitor (C2ST, batches of 200, diabetes 50\% from batch 10, 50 runs): requiring two consecutive
+rejections gave 0.002 false alarms per batch and an alarm in batches 10--19 in 24\% of shifted runs versus 4\%
+of no-shift control runs; alarming on any single rejection gave 86\% versus 30\% (0.048 false alarms per
+batch), so a 50\% diabetes share is hard to monitor in batches of 200.
+
+\begin{table}[t]\centering\small
+\caption{Selected detection rates (100 replicates, $\alpha=0.05$). Inputs = nine model inputs + predicted
+probability; MUKS-out = predicted probability only.}\label{tab:nh}
+\begin{tabular}{llcccc}\toprule
+Shift in test sample & $n$ & MUKS & MMD & C2ST & MUKS-out\\\midrule
+none & 1000 & 0.02 & 0.04 & 0.03 & 0.06\\
+female 100\% & 1000 & 0.39 & 0.58 & 0.29 & 0.27\\
+non-Hispanic Black 100\% & 500 & 1.00 & 1.00 & 0.97 & 0.79\\
+diabetes 50\% & 500 & 0.81 & 0.89 & 0.62 & 0.74\\
+age $\ge65$ 50\% & 200 & 1.00 & 0.96 & 0.75 & 0.39\\
+answer noise 10\% & 500 & 0.27 & 1.00 & 0.81 & 0.38\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{../figures/retina_power.png}
+\caption{RetinaMNIST: detection rate by number of images per sample (MUKS on softmax; MMD and C2ST on the
+embedding).}\label{fig:rt}
+\end{figure}
+\textbf{RetinaMNIST.} On the full test set ($n=400$), 5-class accuracy was 0.507 and referable-DR AUROC
+0.779; with each degradation applied to the same test set, accuracy ranged from 0.512 (brightness $-0.05$,
+within noise of the unshifted value) to 0.280 (contrast $\times0.8$). False-alarm rates were
+0.00--0.06 across tests and sizes (Fig.~\ref{fig:rt}). C2ST reached $\ge0.80$ detection at $n=100$ for blur
+$\sigma=0.5$ px, at $n=50$ for noise SD 0.03 and brightness $-0.05$, and at $n=25$ for blur $\sigma=1$,
+contrast and down-sampling; MMD missed blur $\sigma=0.5$ and noise SD 0.03 up to $n=200$ (0.14, 0.23). For
+the referable-DR prevalence shift MUKS on the softmax was best (0.66 at $n=100$, versus 0.51 for MMD and 0.16
+for C2ST).
+
+\section{Comparison with the source study and limitations}
+The ordering resembles Koch et al.~\cite{koch2024}: a pure sex shift was hardest, co-morbidity and
+image-quality shifts easier. The definitions differ (their co-morbidity was mainly reported eye disease, their
+quality shift selected real images of adequate quality; ours are self-reported diabetes and synthetic
+degradations, closer to their out-of-distribution shift). Unlike the paper, no single test was consistently best, although with 100 replicates (interval half-width
+up to about 0.10) small gaps are within noise: MMD had the highest rate in most NHANES scenarios, including the sex shift, where the paper found only the classifier test successful;
+C2ST led on most image degradations. Our C2ST uses logistic regression on fixed features and our MMD a fixed
+Gaussian kernel, whereas the paper trained a CNN classifier and a deep kernel on far more images, so sample
+sizes are not comparable. Limitations: small public pools (RetinaMNIST halves of 260 images) and one trained
+model, so intervals do not cover pool or model variation; synthetic shifts; 28-pixel images; no correction
+across tests, scenarios or monitoring batches; C2ST discards rows to balance samples; NHANES complete cases,
+without survey weights (NHANES oversamples some groups). A detected shift is not necessarily a harmful one, and
+an undetected shift is not evidence of safety.
+The tool is for research and education only.
+
+\section{Availability}
+Code (MIT): \url{https://github.com/Decadentry/shiftwatch}. Software DOI: \swdoi. All numbers above are
+read from \texttt{results/*.json} in the repository, produced by \texttt{experiments/run\_nhanes.py} and
+\texttt{experiments/run\_retina.py}. Data are downloaded by scripts and not redistributed.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+\end{document}
